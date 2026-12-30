@@ -1,6 +1,5 @@
 import gc
 import os
-import torch
 from flask import Flask, render_template, request, redirect, url_for, send_from_directory
 from flask_wtf import FlaskForm
 from flask_bootstrap import Bootstrap
@@ -8,12 +7,7 @@ from werkzeug.utils import secure_filename
 from wtforms import FileField, SubmitField, FloatField, HiddenField
 from wtforms.validators import InputRequired
 from PIL import Image
-from torchvision import transforms
 import io
-
-# Import your existing AdaIN code
-from utils.models import VGGEncoder, Decoder
-from utils.utils import adaptive_instance_normalization, calc_mean_std
 
 
 app = Flask(__name__)
@@ -33,42 +27,52 @@ class UploadForm(FlaskForm):
     submit = SubmitField('Transfer Style')
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-torch.set_num_threads(1)
 
 _encoder = None
 _decoder = None
+_device = None
 
 
 def get_models():
-    """Lazy-load encoder and decoder to keep startup memory minimal."""
-    global _encoder, _decoder
+    """Lazy-import PyTorch and load models to keep web startup under ~50MB RAM."""
+    global _encoder, _decoder, _device
+    import torch
+    from utils.models import VGGEncoder, Decoder
+
+    if _device is None:
+        torch.set_num_threads(1)
+        _device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
     if _encoder is None or _decoder is None:
-        _encoder = VGGEncoder(os.path.join(BASE_DIR, 'vgg_normalised.pth')).to(device)
-        _decoder = Decoder().to(device)
+        _encoder = VGGEncoder(os.path.join(BASE_DIR, 'vgg_normalised.pth')).to(_device)
+        _decoder = Decoder().to(_device)
         _decoder.load_state_dict(
             torch.load(
                 os.path.join(BASE_DIR, 'experiment', 'final_exp', 'decoder_final.pth'),
-                map_location=device,
+                map_location=_device,
             )
         )
         _encoder.eval()
         _decoder.eval()
         gc.collect()
-    return _encoder, _decoder
+    return _encoder, _decoder, _device
 
 def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
 
 def style_transfer(content_image, style_image, encoder, decoder, alpha, device):
+    import torch
+    from torchvision import transforms
+    from utils.utils import adaptive_instance_normalization
+
     content_transform = transforms.Compose([
-        transforms.Resize(384),
+        transforms.Resize(256),
         transforms.ToTensor()
     ])
 
     style_transform = transforms.Compose([
-        transforms.Resize(384),
+        transforms.Resize(256),
         transforms.ToTensor()
     ])
     content_image = content_transform(content_image).unsqueeze(0).to(device)
@@ -88,6 +92,7 @@ def style_transfer(content_image, style_image, encoder, decoder, alpha, device):
 
 
 def save_image(image, path):
+    from torchvision import transforms
     image = image.cpu().clone()
     image = image.squeeze(0)
     image = image.clamp(0, 1)
@@ -130,7 +135,7 @@ def index():
                 style_image = Image.open(style_path).convert('RGB')
 
                 alpha = float(form.alpha.data)
-                encoder, decoder = get_models()
+                encoder, decoder, device = get_models()
                 stylized_image = style_transfer(content_image, style_image, encoder, decoder, alpha, device)
 
                 result_filename = 'stylized_' + content_filename

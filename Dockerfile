@@ -15,4 +15,4 @@ COPY . .
 WORKDIR /app/NST_Code
 EXPOSE 7860
 
-CMD ["sh", "-c", "waitress-serve --host=0.0.0.0 --port=${PORT:-7860} --threads=1 app:app"]
+CMD ["sh", "-c", "waitress-serve --host=0.0.0.0 --port=${PORT:-7860} --threads=4 app:app"]
