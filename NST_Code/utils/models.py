@@ -60,7 +60,9 @@ class VGGEncoder(nn.Module):
             nn.Conv2d(512, 512, (3, 3)),
             nn.ReLU()  # relu5-4
         )
-        self.vgg.load_state_dict(torch.load(vgg_path, map_location="cpu"))
+        state_dict = torch.load(vgg_path, map_location="cpu")
+        self.vgg.load_state_dict(state_dict)
+        del state_dict
         self.vgg = nn.Sequential(*list(self.vgg.children())[:31])
         enc_layers = list(self.vgg.children())
         self.enc_1 = nn.Sequential(*enc_layers[:4])

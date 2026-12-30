@@ -1,3 +1,4 @@
+import gc
 import os
 import torch
 from flask import Flask, render_template, request, redirect, url_for, send_from_directory
@@ -33,18 +34,28 @@ class UploadForm(FlaskForm):
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+torch.set_num_threads(1)
 
-encoder = VGGEncoder(os.path.join(BASE_DIR, 'vgg_normalised.pth')).to(device)
-decoder = Decoder().to(device)
-decoder.load_state_dict(
-    torch.load(
-        os.path.join(BASE_DIR, 'experiment', 'final_exp', 'decoder_final.pth'),
-        map_location=device,
-    )
-)
+_encoder = None
+_decoder = None
 
-encoder.eval()
-decoder.eval()
+
+def get_models():
+    """Lazy-load encoder and decoder to keep startup memory minimal."""
+    global _encoder, _decoder
+    if _encoder is None or _decoder is None:
+        _encoder = VGGEncoder(os.path.join(BASE_DIR, 'vgg_normalised.pth')).to(device)
+        _decoder = Decoder().to(device)
+        _decoder.load_state_dict(
+            torch.load(
+                os.path.join(BASE_DIR, 'experiment', 'final_exp', 'decoder_final.pth'),
+                map_location=device,
+            )
+        )
+        _encoder.eval()
+        _decoder.eval()
+        gc.collect()
+    return _encoder, _decoder
 
 def allowed_file(filename):
     return '.' in filename and \
@@ -52,12 +63,12 @@ def allowed_file(filename):
 
 def style_transfer(content_image, style_image, encoder, decoder, alpha, device):
     content_transform = transforms.Compose([
-        transforms.Resize(512),
+        transforms.Resize(384),
         transforms.ToTensor()
     ])
 
     style_transform = transforms.Compose([
-        transforms.Resize(512),
+        transforms.Resize(384),
         transforms.ToTensor()
     ])
     content_image = content_transform(content_image).unsqueeze(0).to(device)
@@ -119,6 +130,7 @@ def index():
                 style_image = Image.open(style_path).convert('RGB')
 
                 alpha = float(form.alpha.data)
+                encoder, decoder = get_models()
                 stylized_image = style_transfer(content_image, style_image, encoder, decoder, alpha, device)
 
                 result_filename = 'stylized_' + content_filename
