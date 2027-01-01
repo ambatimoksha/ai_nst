@@ -1,8 +1,10 @@
 import gc
+import json
 import os
-from flask import Flask, render_template, request, redirect, url_for, send_from_directory
+from flask import Flask, render_template, request, redirect, url_for, send_from_directory, session, jsonify
 from flask_wtf import FlaskForm
 from flask_bootstrap import Bootstrap
+from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from wtforms import FileField, SubmitField, FloatField, HiddenField
 from wtforms.validators import InputRequired
@@ -11,12 +13,29 @@ import io
 
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'supersecretkey'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'supersecretkey')
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
 app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg'}
 Bootstrap(app)
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+USERS_FILE = os.path.join(BASE_DIR, 'users.json')
+
+
+def _load_users():
+    if not os.path.exists(USERS_FILE):
+        return {}
+    try:
+        with open(USERS_FILE, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def _save_users(users):
+    with open(USERS_FILE, 'w', encoding='utf-8') as f:
+        json.dump(users, f, indent=2)
 
 class UploadForm(FlaskForm):
     content = FileField('Content Image')
@@ -25,8 +44,6 @@ class UploadForm(FlaskForm):
     style_path = HiddenField()
     alpha = FloatField('Alpha', default=1.0)
     submit = SubmitField('Transfer Style')
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 _encoder = None
 _decoder = None
@@ -110,6 +127,18 @@ def index():
     error = None
 
     if form.validate_on_submit():
+        if not session.get('user'):
+            error = 'Please sign in before transferring style.'
+            return render_template(
+                'index.html',
+                form=form,
+                result_image=result_image,
+                content_image=content_filename,
+                style_image=style_filename,
+                error=error,
+                current_user=session.get('user'),
+            )
+
         if form.content.data and form.content.data.filename:
             if allowed_file(form.content.data.filename):
                 content_filename = secure_filename(form.content.data.filename)
@@ -152,7 +181,48 @@ def index():
             error = 'Please upload style image'
 
     return render_template('index.html', form=form, result_image=result_image, content_image=content_filename,
-                           style_image=style_filename, error=error)
+                           style_image=style_filename, error=error, current_user=session.get('user'))
+
+
+@app.route('/auth/register', methods=['POST'])
+def auth_register():
+    data = request.get_json(silent=True) or {}
+    name = (data.get('name') or '').strip()
+    email = (data.get('email') or '').strip().lower()
+    password = data.get('password') or ''
+
+    if not name or not email or len(password) < 4:
+        return jsonify({'ok': False, 'message': 'Enter name, email, and a password (min 4 chars).'}), 400
+
+    users = _load_users()
+    if email in users:
+        return jsonify({'ok': False, 'message': 'Account already exists. Please sign in.'}), 409
+
+    users[email] = {'name': name, 'password': generate_password_hash(password)}
+    _save_users(users)
+    session['user'] = {'name': name, 'email': email}
+    return jsonify({'ok': True, 'user': session['user']})
+
+
+@app.route('/auth/login', methods=['POST'])
+def auth_login():
+    data = request.get_json(silent=True) or {}
+    email = (data.get('email') or '').strip().lower()
+    password = data.get('password') or ''
+
+    users = _load_users()
+    user = users.get(email)
+    if not user or not check_password_hash(user['password'], password):
+        return jsonify({'ok': False, 'message': 'Invalid email or password.'}), 401
+
+    session['user'] = {'name': user['name'], 'email': email}
+    return jsonify({'ok': True, 'user': session['user']})
+
+
+@app.route('/auth/logout', methods=['POST'])
+def auth_logout():
+    session.pop('user', None)
+    return jsonify({'ok': True})
 
 
 @app.route('/uploads/<filename>')

@@ -4,6 +4,10 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 85px;
+    }
     body {
         font-family: 'Inter', sans-serif;
         background-color: #0f172a;
@@ -487,31 +491,36 @@
 
 <nav class="navbar navbar-expand-lg fixed-top">
     <div class="container">
-        <a class="navbar-brand" href="#"><i class="fas fa-brain me-2"></i>NeuralArt</a>
+        <a class="navbar-brand" href="#top"><i class="fas fa-brain me-2"></i>NeuralArt</a>
         <button class="navbar-toggler navbar-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Gallery</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Features</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Pricing</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item"><a class="nav-link" href="#top">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#studio">Studio</a></li>
+                <li class="nav-item"><a class="nav-link" href="#examples">Examples</a></li>
+                <li class="nav-item"><a class="nav-link" href="#faq">FAQs</a></li>
+                <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
             </ul>
-            <a href="#" class="btn btn-sm btn-outline-light ms-3 rounded-pill px-4">Sign In</a>
+            {% if current_user %}
+                <span class="text-light small ms-lg-3 me-2">Hi, <strong>{{ current_user.name }}</strong></span>
+                <button type="button" id="signOutBtn" class="btn btn-sm btn-outline-light rounded-pill px-3">Sign Out</button>
+            {% else %}
+                <button type="button" id="navSignInBtn" class="btn btn-sm btn-outline-light ms-lg-3 rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#authModal">Sign In</button>
+            {% endif %}
         </div>
     </div>
 </nav>
 
-<div class="header-section">
+<div class="header-section" id="top">
     <div class="container">
         <h1 class="display-4 fw-bold">STYLEFORGE AI</h1>
         <p class="lead" style="border-right: 2px solid rgba(255,255,255,0.75); white-space: nowrap; overflow: hidden; width: 0; animation: typing 3.5s steps(40, end) forwards, blink-caret .75s step-end infinite; margin: 0 auto; display: inline-block; text-align: left;">Redefine Reality with AI-Powered Artistry</p>
     </div>
 </div>
 
-<div class="container mb-5 fade-in-up">
+<div class="container mb-5 fade-in-up" id="studio">
     <form method="post" enctype="multipart/form-data" id="uploadForm">
         {{ form.hidden_tag() }}
         
@@ -591,7 +600,7 @@
     {% endif %}
 </div>
 
-<section class="container examples-section fade-in-up">
+<section class="container examples-section fade-in-up" id="examples">
     <div class="card">
         <div class="card-header text-center py-3">Examples</div>
         <div class="card-body">
@@ -640,7 +649,7 @@
     </div>
 </section>
 
-<section class="container faq-section fade-in-up">
+<section class="container faq-section fade-in-up" id="faq">
     <div class="card">
         <div class="card-header text-center py-3">FAQs</div>
         <div class="card-body">
@@ -710,7 +719,7 @@
     </div>
 </section>
 
-<footer class="footer-section">
+<footer class="footer-section" id="contact">
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-4 col-md-6">
@@ -720,34 +729,99 @@
             </div>
             <div class="col-lg-2 col-md-6">
                 <h5>Quick Links</h5>
-                <a href="#" class="footer-link">Home</a>
-                <a href="#" class="footer-link">About Us</a>
-                <a href="#" class="footer-link">Showcase</a>
-                <a href="#" class="footer-link">API Docs</a>
+                <a href="#top" class="footer-link">Home</a>
+                <a href="#studio" class="footer-link">Studio</a>
+                <a href="#examples" class="footer-link">Examples</a>
+                <a href="#faq" class="footer-link">FAQs</a>
             </div>
             <div class="col-lg-3 col-md-6">
                 <h5>Contact Us</h5>
-                <p class="mb-2"><i class="fas fa-map-marker-alt me-2"></i> 123 Innovation Dr, Tech City</p>
-                <p class="mb-2"><i class="fas fa-envelope me-2"></i> hello@neuralart.ai</p>
-                <p class="mb-2"><i class="fas fa-phone me-2"></i> +1 (555) 123-4567</p>
+                <p class="mb-2">
+                    <i class="fas fa-envelope me-2"></i>
+                    <a href="mailto:mokshaambati2002@gmail.com" class="footer-link d-inline">mokshaambati2002@gmail.com</a>
+                </p>
+                <p class="mb-2">
+                    <i class="fas fa-globe me-2"></i>
+                    <a href="https://portfolio-one-weld-57.vercel.app/" target="_blank" rel="noopener noreferrer" class="footer-link d-inline">Portfolio Website</a>
+                </p>
+                <p class="mb-2">
+                    <i class="fab fa-github me-2"></i>
+                    <a href="https://github.com/ambatimoksha" target="_blank" rel="noopener noreferrer" class="footer-link d-inline">github.com/ambatimoksha</a>
+                </p>
             </div>
             <div class="col-lg-3 col-md-6">
                 <h5>Follow Us</h5>
-                <div class="d-flex mb-3">
-                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
-                    <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
-                    <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                <div class="d-flex gap-2 mb-3">
+                    <a href="https://www.linkedin.com/in/ambatimoksha" target="_blank" rel="noopener noreferrer" class="social-icon" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="https://github.com/ambatimoksha" target="_blank" rel="noopener noreferrer" class="social-icon" title="GitHub"><i class="fab fa-github"></i></a>
+                    <a href="mailto:mokshaambati2002@gmail.com" class="social-icon" title="Gmail"><i class="fas fa-envelope"></i></a>
+                    <a href="https://portfolio-one-weld-57.vercel.app/" target="_blank" rel="noopener noreferrer" class="social-icon" title="Portfolio"><i class="fas fa-globe"></i></a>
                 </div>
-                <p class="small text-muted">Subscribe to our newsletter for the latest updates.</p>
+                <p class="small text-muted">Connect with Ambati Moksha for AI/ML &amp; Web projects.</p>
             </div>
         </div>
         <hr class="my-4" style="border-color: rgba(255,255,255,0.1);">
         <div class="text-center text-muted small">
-            &copy; 2025 NeuralArt Inc. All rights reserved. | Privacy Policy | Terms of Service
+            &copy; 2026 NeuralArt by Ambati Moksha. All rights reserved.
         </div>
     </div>
 </footer>
+
+<!-- Sign In / Sign Up Modal -->
+<div class="modal fade" id="authModal" tabindex="-1" aria-labelledby="authModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 18px; color: #e2e8f0;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title" id="authModalLabel" style="font-family: 'Orbitron', sans-serif;">Sign In Required</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="authNotice" class="alert alert-info py-2 small d-none"></div>
+                <div id="authError" class="alert alert-danger py-2 small d-none"></div>
+                <ul class="nav nav-pills nav-fill mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="login-tab" data-bs-toggle="pill" data-bs-target="#loginPane" type="button" role="tab">Sign In</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="register-tab" data-bs-toggle="pill" data-bs-target="#registerPane" type="button" role="tab">Create Account</button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="loginPane" role="tabpanel">
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label class="form-label small">Email</label>
+                                <input type="email" id="loginEmail" class="form-control bg-dark text-light border-secondary" required placeholder="you@gmail.com">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small">Password</label>
+                                <input type="password" id="loginPassword" class="form-control bg-dark text-light border-secondary" required placeholder="••••••••">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 py-2" style="font-size: 0.95rem;">Sign In</button>
+                        </form>
+                    </div>
+                    <div class="tab-pane fade" id="registerPane" role="tabpanel">
+                        <form id="registerForm">
+                            <div class="mb-3">
+                                <label class="form-label small">Name</label>
+                                <input type="text" id="regName" class="form-control bg-dark text-light border-secondary" required placeholder="Your Name">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small">Email</label>
+                                <input type="email" id="regEmail" class="form-control bg-dark text-light border-secondary" required placeholder="you@gmail.com">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small">Password (min 4 chars)</label>
+                                <input type="password" id="regPassword" class="form-control bg-dark text-light border-secondary" required minlength="4" placeholder="••••••••">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 py-2" style="font-size: 0.95rem;">Create Account</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Loading Overlay -->
 <div class="loader-overlay" id="loader">
@@ -906,7 +980,85 @@
             updateRange(); // Init
         }
 
+        // Auth & Transfer Style Gate
+        const isSignedIn = {{ 'true' if current_user else 'false' }};
+        const uploadForm = document.getElementById('uploadForm');
+        const authModalEl = document.getElementById('authModal');
+        const authError = document.getElementById('authError');
+        const authNotice = document.getElementById('authNotice');
 
+        function showAuthError(msg) {
+            authError.textContent = msg;
+            authError.classList.remove('d-none');
+        }
+
+        if (uploadForm) {
+            uploadForm.addEventListener('submit', function(e) {
+                if (!isSignedIn) {
+                    e.preventDefault();
+                    authError.classList.add('d-none');
+                    authNotice.textContent = 'Please sign in or create an account before transferring style.';
+                    authNotice.classList.remove('d-none');
+                    new bootstrap.Modal(authModalEl).show();
+                } else {
+                    const loader = document.getElementById('loader');
+                    if (loader) loader.style.display = 'flex';
+                }
+            });
+        }
+
+        const loginForm = document.getElementById('loginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                authError.classList.add('d-none');
+                const res = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('loginEmail').value,
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    window.location.reload();
+                } else {
+                    showAuthError(data.message || 'Sign in failed.');
+                }
+            });
+        }
+
+        const registerForm = document.getElementById('registerForm');
+        if (registerForm) {
+            registerForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                authError.classList.add('d-none');
+                const res = await fetch('/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: document.getElementById('regName').value,
+                        email: document.getElementById('regEmail').value,
+                        password: document.getElementById('regPassword').value
+                    })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    window.location.reload();
+                } else {
+                    showAuthError(data.message || 'Registration failed.');
+                }
+            });
+        }
+
+        const signOutBtn = document.getElementById('signOutBtn');
+        if (signOutBtn) {
+            signOutBtn.addEventListener('click', async function() {
+                await fetch('/auth/logout', { method: 'POST' });
+                window.location.reload();
+            });
+        }
     }
 </script>
 </body>
